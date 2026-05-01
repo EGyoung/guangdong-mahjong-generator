@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鬼牌自摸教研室 · 麻将解析</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink-black: #0d1410;
+            --ink-deep: #131c17;
+            --jade-deep: #0f3a2e;
+            --jade: #1d5c46;
+            --jade-glow: #2a8d68;
+            --bone: #f4ecd8;
+            --bone-warm: #e8dcbf;
+            --gold: #c9a55a;
+            --gold-bright: #e8c878;
+            --vermilion: #c0392b;
+            --vermilion-deep: #8b2818;
+            --paper: #f1e7ce;
+            --shadow-deep: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+            --shadow-tile: 0 6px 14px -4px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { overflow-x: hidden; }
+
+        body {
+            font-family: 'Noto Serif SC', 'Songti SC', serif;
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(29, 92, 70, 0.25), transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(192, 57, 43, 0.15), transparent 50%),
+                linear-gradient(180deg, #08100b 0%, #0d1410 100%);
+            background-attachment: fixed;
+            color: var(--bone);
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+            margin: 0;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Subtle paper grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.85  0 0 0 0 0.78  0 0 0 0 0.6  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+            opacity: 0.5;
+            mix-blend-mode: overlay;
+            z-index: 1;
+        }
+
+        /* Decorative corner ornament */
+        body::after {
+            content: '麻 · 將';
+            position: fixed;
+            top: 18px;
+            right: 24px;
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 900;
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            color: var(--gold);
+            opacity: 0.5;
+            writing-mode: vertical-rl;
+            z-index: 2;
+        }
+
+        .app-card {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            background:
+                linear-gradient(145deg, rgba(244, 236, 216, 0.04) 0%, rgba(244, 236, 216, 0.01) 100%),
+                radial-gradient(ellipse at top, var(--jade-deep) 0%, var(--ink-deep) 70%);
+            padding: 48px 52px;
+            border-radius: 4px;
+            border: 1px solid rgba(201, 165, 90, 0.25);
+            box-shadow: var(--shadow-deep), inset 0 1px 0 rgba(232, 200, 120, 0.1);
+            z-index: 2;
+            animation: fadeInUp 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Gold corner brackets */
+        .app-card::before, .app-card::after {
+            content: '';
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border: 1.5px solid var(--gold);
+            opacity: 0.7;
+        }
+        .app-card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+        .app-card::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+        .header {
+            position: relative;
+            border-bottom: 1px solid rgba(201, 165, 90, 0.25);
+            margin-bottom: 28px;
+            padding-bottom: 22px;
+        }
+
+        .header h1 {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 900;
+            font-size: 34px;
+            margin: 0 0 4px 0;
+            letter-spacing: 0.05em;
+            color: var(--bone);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header h1::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 32px;
+            background: linear-gradient(180deg, var(--gold-bright), var(--vermilion));
+            border-radius: 1px;
+        }
+
+        .subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 14px;
+            color: var(--gold);
+            letter-spacing: 0.18em;
+            margin: 0 0 16px 18px;
+            text-transform: uppercase;
+        }
+
+        .difficulty-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 2px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 12px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+            vertical-align: middle;
+            border: 1px solid;
+        }
+        .difficulty-tag.easy   { background: rgba(46, 204, 113, 0.12); color: #6ee7a4; border-color: rgba(46, 204, 113, 0.4); }
+        .difficulty-tag.medium { background: rgba(243, 156, 18, 0.12); color: #f5c264; border-color: rgba(243, 156, 18, 0.4); }
+        .difficulty-tag.hard   { background: rgba(192, 57, 43, 0.18); color: #ff8b7a; border-color: rgba(192, 57, 43, 0.5); }
+
+        .rule-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .rule-tag {
+            background: linear-gradient(135deg, var(--vermilion-deep), var(--vermilion));
+            padding: 5px 14px;
+            border-radius: 2px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            color: var(--bone);
+            border: 1px solid rgba(232, 200, 120, 0.3);
+            box-shadow: 0 2px 6px rgba(139, 40, 24, 0.4);
+        }
+
+        #wildcard-info {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            color: var(--gold-bright);
+            margin-left: 6px;
+            letter-spacing: 0.1em;
+            font-size: 14px;
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            padding-top: 18px;
+            border-top: 1px dashed rgba(201, 165, 90, 0.2);
+        }
+
+        .nav-bar label {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 14px;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+        }
+
+        .nav-bar select {
+            padding: 8px 14px;
+            border-radius: 2px;
+            border: 1px solid rgba(201, 165, 90, 0.3);
+            background: rgba(13, 20, 16, 0.6);
+            color: var(--bone);
+            font-size: 13px;
+            font-family: 'Noto Serif SC', serif;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-bar select:hover { border-color: var(--gold); }
+
+        #progress-info {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: rgba(244, 236, 216, 0.55);
+            letter-spacing: 0.1em;
+        }
+
+        .score-board {
+            margin-left: auto;
+            background: linear-gradient(135deg, rgba(13, 20, 16, 0.8), rgba(15, 58, 46, 0.4));
+            padding: 8px 18px;
+            border-radius: 2px;
+            font-size: 12px;
+            border: 1px solid rgba(201, 165, 90, 0.3);
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--bone-warm);
+        }
+        .score-board strong {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gold-bright);
+            font-size: 18px;
+            font-weight: 500;
+            margin: 0 4px;
+        }
+
+        #puzzle-desc {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 16px;
+            line-height: 1.85;
+            color: var(--bone-warm);
+            margin: 24px 0;
+            padding: 18px 22px;
+            background: rgba(13, 20, 16, 0.4);
+            border-left: 2px solid var(--gold);
+            border-radius: 0 4px 4px 0;
+            position: relative;
+        }
+
+        #puzzle-desc::before {
+            content: '"';
+            position: absolute;
+            top: -8px;
+            left: 14px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 60px;
+            color: var(--gold);
+            opacity: 0.4;
+            line-height: 1;
+        }
+
+        /* Mahjong tiles */
+        .hand-area {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 50px 0;
+            min-height: 110px;
+            padding: 24px 16px;
+            background:
+                radial-gradient(ellipse at center, rgba(29, 92, 70, 0.3), transparent 70%);
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .hand-area::before, .hand-area::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+        .hand-area::before { left: 0; }
+        .hand-area::after { right: 0; }
+
+        .tile {
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            border-radius: 5px;
+            border: 2px solid transparent;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            background: var(--bone);
+            box-shadow: var(--shadow-tile);
+        }
+
+        .tile:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 16px 24px -8px rgba(0, 0, 0, 0.6), 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .tile.is-ghost {
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 1px var(--gold-bright), var(--shadow-tile), 0 0 20px rgba(232, 200, 120, 0.3);
+        }
+
+        .tile.is-ghost::after {
+            content: '鬼';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--ink-black);
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .tile.selected {
+            border-color: var(--vermilion);
+            transform: translateY(-14px);
+            box-shadow: 0 0 0 2px var(--vermilion), 0 18px 28px -8px rgba(192, 57, 43, 0.5), 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        .tile.locked { cursor: not-allowed; opacity: 0.92; }
+
+        .tile img {
+            display: block;
+            width: 56px;
+            height: 78px;
+            border-radius: 3px;
+        }
+
+        /* Analysis */
+        .analysis-box {
+            background:
+                linear-gradient(135deg, rgba(13, 20, 16, 0.7), rgba(15, 58, 46, 0.3));
+            border: 1px solid rgba(201, 165, 90, 0.2);
+            border-radius: 4px;
+            padding: 24px 26px;
+            min-height: 140px;
+            position: relative;
+        }
+
+        #empty-hint {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 16px;
+            color: rgba(244, 236, 216, 0.55);
+            text-align: center;
+            padding: 30px 0;
+            letter-spacing: 0.05em;
+        }
+
+        .prob-bar {
+            height: 6px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 3px;
+            margin-top: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(201, 165, 90, 0.15);
+        }
+
+        .prob-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--jade-glow), var(--gold-bright));
+            transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-shadow: 0 0 12px rgba(232, 200, 120, 0.4);
+        }
+
+        .hint-text {
+            color: var(--bone-warm);
+            margin-bottom: 12px;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        .hint-text strong { color: var(--gold-bright); font-weight: 700; }
+
+        .target-tiles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 14px;
+            padding: 12px;
+            background: rgba(0,0,0,0.25);
+            border-radius: 3px;
+        }
+
+        .target-tiles .accept-tile { display: inline-block; }
+        .target-tiles .accept-tile img {
+            width: 36px;
+            height: 50px;
+            vertical-align: middle;
+            border-radius: 3px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+            transition: transform 0.2s;
+        }
+        .target-tiles .accept-tile img:hover { transform: translateY(-3px); }
+        .target-tiles .ghost-label {
+            color: var(--gold-bright);
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+            vertical-align: middle;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.1em;
+        }
+
+        .prob-row {
+            margin-top: 18px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 14px;
+            letter-spacing: 0.12em;
+            color: var(--bone-warm);
+            text-transform: uppercase;
+        }
+        .prob-row #prob-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            color: var(--gold-bright);
+            font-weight: 500;
+            margin: 0 4px;
+        }
+
+        .score-badge {
+            display: inline-block;
+            margin-left: 12px;
+            padding: 4px 12px;
+            border-radius: 2px;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.15em;
+            font-family: 'Noto Serif SC', serif;
+            border: 1px solid;
+            vertical-align: middle;
+        }
+        .score-badge.best { background: rgba(46, 204, 113, 0.15); color: #6ee7a4; border-color: rgba(46, 204, 113, 0.5); }
+        .score-badge.mid  { background: rgba(243, 156, 18, 0.15); color: #f5c264; border-color: rgba(243, 156, 18, 0.5); }
+        .score-badge.bad  { background: rgba(192, 57, 43, 0.18); color: #ff8b7a; border-color: rgba(192, 57, 43, 0.5); }
+
+        #comment-box {
+            margin-top: 18px;
+            padding: 16px 18px;
+            background: linear-gradient(135deg, rgba(232, 200, 120, 0.08), rgba(201, 165, 90, 0.03));
+            border-radius: 3px;
+            border-left: 2px solid var(--gold);
+            position: relative;
+        }
+        #comment-box .label {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 12px;
+            color: var(--gold-bright);
+            margin-bottom: 6px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+        #comment-text {
+            color: var(--bone-warm);
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        /* Buttons */
+        .btn-row {
+            margin-top: 32px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 26px;
+            color: var(--bone);
+            border: 1px solid rgba(201, 165, 90, 0.4);
+            background: transparent;
+            border-radius: 2px;
+            cursor: pointer;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+            opacity: 0;
+            transition: opacity 0.25s;
+            z-index: -1;
+        }
+        .btn:hover {
+            border-color: var(--gold-bright);
+            color: var(--ink-black);
+        }
+        .btn:hover::before { opacity: 1; }
+        .btn { background: rgba(13, 20, 16, 0.4); }
+
+        .btn.primary {
+            background: linear-gradient(135deg, var(--jade), var(--jade-glow));
+            border-color: var(--jade-glow);
+        }
+        .btn.primary:hover { color: var(--bone); }
+        .btn.primary::before {
+            background: linear-gradient(135deg, var(--jade-glow), var(--gold-bright));
+        }
+
+        .btn.danger { border-color: rgba(192, 57, 43, 0.5); color: #ff8b7a; }
+        .btn.danger::before { background: linear-gradient(135deg, var(--vermilion-deep), var(--vermilion)); }
+        .btn.danger:hover { color: var(--bone); }
+
+        /* Summary modal */
+        .summary-mask {
+            position: fixed; inset: 0;
+            background: rgba(8, 16, 11, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .summary-card {
+            background: radial-gradient(ellipse at top, var(--jade-deep), var(--ink-deep));
+            border: 1px solid var(--gold);
+            border-radius: 4px;
+            padding: 44px 36px;
+            max-width: 460px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow-deep), 0 0 60px rgba(201, 165, 90, 0.2);
+            animation: fadeInUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .summary-card::before, .summary-card::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border: 1.5px solid var(--gold);
+        }
+        .summary-card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+        .summary-card::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+        .summary-card h2 {
+            margin: 0 0 8px 0;
+            color: var(--gold-bright);
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 900;
+            font-size: 28px;
+            letter-spacing: 0.15em;
+        }
+        .summary-card .subtitle-en {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            color: var(--gold);
+            letter-spacing: 0.3em;
+            font-size: 12px;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+        }
+        .summary-card .stats-line {
+            color: var(--bone-warm);
+            font-size: 14px;
+            margin: 6px 0;
+            letter-spacing: 0.1em;
+        }
+        .summary-card .stats-line span {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gold-bright);
+            font-weight: 500;
+        }
+        .summary-card .big-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 88px;
+            font-weight: 600;
+            color: var(--gold-bright);
+            margin: 16px 0 6px;
+            line-height: 1;
+            text-shadow: 0 4px 30px rgba(232, 200, 120, 0.4);
+        }
+        .summary-card .avg-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 13px;
+            color: var(--gold);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        #sum-comment {
+            color: var(--bone-warm);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 18px 0;
+            padding: 12px 0;
+            border-top: 1px dashed rgba(201, 165, 90, 0.3);
+            border-bottom: 1px dashed rgba(201, 165, 90, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 16px 10px; }
+            .app-card { padding: 28px 22px; }
+            .header h1 { font-size: 22px; }
+            .header h1::before { height: 22px; }
+            .subtitle { font-size: 11px; margin-left: 14px; }
+            .difficulty-tag { font-size: 9px; padding: 3px 8px; margin-left: 8px; }
+            .rule-tag { font-size: 11px; padding: 4px 10px; }
+            #wildcard-info { font-size: 13px; display: inline-block; margin-top: 4px; }
+            #puzzle-desc { font-size: 14px; padding: 14px 16px; }
+            .hand-area { gap: 5px; margin: 24px 0; flex-wrap: wrap; padding: 14px 6px; }
+            .tile img { width: 42px; height: 58px; }
+            .tile.is-ghost::after { width: 18px; height: 18px; font-size: 10px; }
+            .tile:hover, .tile.selected { transform: translateY(-8px); }
+            .analysis-box { padding: 16px; min-height: auto; }
+            .hint-text { font-size: 14px; }
+            .target-tiles .accept-tile img { width: 30px; height: 42px; }
+            .btn-row { flex-direction: column; gap: 10px; }
+            .btn-row .btn { width: 100%; padding: 14px; }
+            .score-board { margin-left: 0; width: 100%; text-align: center; }
+            .nav-bar { gap: 8px; }
+            .summary-card { padding: 32px 24px; }
+            .summary-card .big-num { font-size: 64px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-card">
+        <div class="header">
+            <h1>自摸鸡糊练习场<span id="difficulty-badge" class="difficulty-tag easy">简单</span></h1>
+            <p class="subtitle">Mahjong · Wildcard Tactical Drill</p>
+            <div class="rule-row">
+                <span class="rule-tag">有鬼必胡</span>
+                <span class="rule-tag">自摸翻倍</span>
+                <span id="wildcard-info"></span>
+            </div>
+            <div class="nav-bar">
+                <label>跳至</label>
+                <select id="puzzle-jump"></select>
+                <span id="progress-info"></span>
+                <span class="score-board">总分 <strong id="total-score">0</strong>/<span id="max-score">0</span></span>
+            </div>
+        </div>
+
+        <p id="puzzle-desc">分析中...</p>
+
+        <div class="hand-area" id="hand-display"></div>
+
+        <div class="analysis-box">
+            <div id="empty-hint">— 点击上方手牌，分析切牌胜率（每题首次点击计分）—</div>
+            <div id="result-detail" style="display: none;">
+                <div class="hint-text">
+                    打出该牌后，<strong>自摸/进张</strong>范围
+                    <span id="score-badge-slot"></span>
+                </div>
+                <div class="target-tiles" id="accept-tiles"></div>
+                <div class="prob-row">
+                    进张概率 <span id="prob-num">0</span> %
+                    <div class="prob-bar">
+                        <div class="prob-fill" id="prob-fill"></div>
+                    </div>
+                </div>
+                <div id="comment-box" style="display: none;">
+                    <div class="label">— 分析评语 —</div>
+                    <div id="comment-text"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn" onclick="changePuzzle(-1)">上一题</button>
+            <button class="btn primary" onclick="changePuzzle(1)">下一题</button>
+            <button class="btn danger" onclick="resetGame()">重新开始</button>
+        </div>
+    </div>
+
+    <div class="summary-mask" id="summary-mask">
+        <div class="summary-card">
+            <h2>圆 · 满</h2>
+            <div class="subtitle-en">Round Complete</div>
+            <div class="stats-line">共 <span id="sum-total">0</span> 题 · 已答 <span id="sum-answered">0</span> 题</div>
+            <div class="stats-line">得分 <span id="sum-score">0</span> / <span id="sum-max">0</span></div>
+            <div class="big-num"><span id="sum-avg">0</span></div>
+            <div class="avg-label">— Average Score —</div>
+            <div id="sum-comment"></div>
+            <button class="btn primary" onclick="resetGame()">再来一轮</button>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script>
+        // ===== 牌图渲染 =====
+        const TILE_SKIN = {
+            'm': '万', 'p': '筒', 's': '条',
+            '1z': '东', '2z': '南', '3z': '西', '4z': '北', '5z': '中', '6z': '发', '7z': '白'
+        };
+        const getTileImgSrc = c => `img/${c[1]}${c[0]}.gif`;
+        const getTileLabel = c => c[1] === 'z' ? TILE_SKIN[c] : c[0] + TILE_SKIN[c[1]];
+        const getTileHTML = (c, isGhost) =>
+            `<div class="tile ${isGhost ? 'is-ghost' : ''}" data-code="${c}">
+                <img src="${getTileImgSrc(c)}" alt="${getTileLabel(c)}" draggable="false">
+            </div>`;
+
+        const DIFFICULTY_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
+        const DIFFICULTY_MAX_SCORE = { easy: 5, medium: 10, hard: 20 };
+
+        const PUZZLES = [];
+        ['easy', 'medium', 'hard'].forEach(level => {
+            (window.MAHJONG_QUESTIONS[level] || []).forEach(q => {
+                PUZZLES.push({ ...q, difficulty: level });
+            });
+        });
+
+        let scores = [];
+        let currentIndex = 0;
+
+        function getMaxScoreOf(puzzle) {
+            return DIFFICULTY_MAX_SCORE[puzzle.difficulty] || 10;
+        }
+
+        function calcScore(puzzle, code) {
+            const data = puzzle.analysis[code];
+            if (!data) return 0;
+            const max = getMaxScoreOf(puzzle);
+            const probs = Object.entries(puzzle.analysis)
+                .filter(([k]) => k !== 'DEFAULT')
+                .map(([, v]) => v.prob || 0);
+            const best = Math.max(...probs);
+            if (best <= 0) return 0;
+            const ratio = (data.prob || 0) / best;
+            const score = Math.round(max * Math.max(ratio, 0.3));
+            return Math.min(score, max);
+        }
+
+        function isOptimal(puzzle, code) {
+            const data = puzzle.analysis[code];
+            if (!data) return false;
+            const probs = Object.entries(puzzle.analysis)
+                .filter(([k]) => k !== 'DEFAULT')
+                .map(([, v]) => v.prob || 0);
+            return data.prob >= Math.max(...probs);
+        }
+
+        function totalScore() { return scores.reduce((s, x) => s + (x ? x.score : 0), 0); }
+        function totalMax() { return PUZZLES.reduce((s, p) => s + getMaxScoreOf(p), 0); }
+        function answeredCount() { return scores.filter(x => x).length; }
+
+        function buildJumpDropdown() {
+            const sel = document.getElementById('puzzle-jump');
+            sel.innerHTML = '';
+            PUZZLES.forEach((p, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `${i + 1}. [${DIFFICULTY_LABEL[p.difficulty]}] ${p.id}`;
+                sel.appendChild(opt);
+            });
+            sel.onchange = e => {
+                currentIndex = parseInt(e.target.value, 10);
+                initPuzzle(currentIndex);
+            };
+        }
+
+        function updateScoreBoard() {
+            document.getElementById('total-score').innerText = totalScore();
+            document.getElementById('max-score').innerText = totalMax();
+            document.getElementById('progress-info').innerText =
+                `${String(currentIndex + 1).padStart(2,'0')} / ${String(PUZZLES.length).padStart(2,'0')} · 已答 ${answeredCount()}`;
+            document.getElementById('puzzle-jump').value = currentIndex;
+        }
+
+        function initPuzzle(index) {
+            const p = PUZZLES[index];
+            const badge = document.getElementById('difficulty-badge');
+            badge.className = `difficulty-tag ${p.difficulty}`;
+            badge.innerText = DIFFICULTY_LABEL[p.difficulty];
+
+            document.getElementById('puzzle-desc').innerText = p.desc;
+            document.getElementById('wildcard-info').innerText = `本局鬼牌 · ${getTileLabel(p.wildcard)}`;
+
+            const container = document.getElementById('hand-display');
+            container.innerHTML = '';
+
+            const recorded = scores[index];
+
+            p.hand.forEach((code, i) => {
+                const isGhost = (code === p.wildcard);
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = getTileHTML(code, isGhost);
+                const el = wrapper.firstElementChild;
+                el.dataset.handPos = i;
+                el.style.animation = `fadeInUp 0.4s cubic-bezier(0.2,0.8,0.2,1) ${i * 40}ms both`;
+
+                const handler = () => {
+                    document.querySelectorAll('.tile').forEach(t => t.classList.remove('selected'));
+                    el.classList.add('selected');
+                    onPickTile(code, p, index);
+                };
+                el.onclick = handler;
+                el.addEventListener('touchstart', handler, { passive: true });
+                container.appendChild(el);
+            });
+
+            document.getElementById('empty-hint').style.display = recorded ? 'none' : 'block';
+            document.getElementById('result-detail').style.display = recorded ? 'block' : 'none';
+
+            if (recorded) {
+                showAnalysis(recorded.picked, p, recorded.score, true);
+                document.querySelectorAll('.tile').forEach(t => {
+                    if (t.dataset.code === recorded.picked) t.classList.add('selected');
+                });
+            }
+            updateScoreBoard();
+        }
+
+        function onPickTile(code, puzzle, index) {
+            const firstTime = !scores[index];
+            let score = scores[index] ? scores[index].score : calcScore(puzzle, code);
+            if (firstTime) {
+                score = calcScore(puzzle, code);
+                scores[index] = { picked: code, score, max: getMaxScoreOf(puzzle) };
+            }
+            showAnalysis(code, puzzle, scores[index].score, !firstTime);
+            updateScoreBoard();
+            if (answeredCount() === PUZZLES.length) {
+                setTimeout(showSummary, 600);
+            }
+        }
+
+        function showAnalysis(code, puzzle, gainedScore, locked) {
+            const data = puzzle.analysis[code] || { accept: ['无有效进张'], prob: 0 };
+            document.getElementById('empty-hint').style.display = 'none';
+            document.getElementById('result-detail').style.display = 'block';
+
+            const acceptList = data.accept.map(c => {
+                if (c === '无有效进张' || c === '无') return `<span style="color: rgba(244,236,216,0.5); font-style: italic;">${c}</span>`;
+                const src = getTileImgSrc(c);
+                const label = getTileLabel(c);
+                if (c === puzzle.wildcard) {
+                    return `<span class="accept-tile"><img src="${src}" alt="${label}" title="${label}(鬼)"></span><span class="ghost-label">(鬼)</span>`;
+                }
+                return `<span class="accept-tile"><img src="${src}" alt="${label}" title="${label}"></span>`;
+            });
+            document.getElementById('accept-tiles').innerHTML = acceptList.join(' ');
+
+            const probPct = Math.round((data.prob || 0) * 100);
+            document.getElementById('prob-num').innerText = probPct;
+            document.getElementById('prob-fill').style.width = probPct + '%';
+
+            const max = getMaxScoreOf(puzzle);
+            const optimal = isOptimal(puzzle, code);
+            const cls = optimal ? 'best' : (gainedScore >= max * 0.6 ? 'mid' : 'bad');
+            const tip = optimal ? '最优解' : (gainedScore >= max * 0.6 ? '次优' : '不推荐');
+            document.getElementById('score-badge-slot').innerHTML =
+                `<span class="score-badge ${cls}">${tip} · +${gainedScore}/${max}${locked ? ' · 已记分' : ''}</span>`;
+
+            const commentBox = document.getElementById('comment-box');
+            const commentText = document.getElementById('comment-text');
+            if (data.comment) {
+                commentBox.style.display = 'block';
+                commentText.innerText = data.comment;
+            } else {
+                commentBox.style.display = 'none';
+            }
+        }
+
+        function changePuzzle(step) {
+            currentIndex = (currentIndex + step + PUZZLES.length) % PUZZLES.length;
+            initPuzzle(currentIndex);
+        }
+
+        function showSummary() {
+            const total = totalScore();
+            const max = totalMax();
+            const answered = answeredCount();
+            const avg = answered ? (total / answered).toFixed(2) : 0;
+            document.getElementById('sum-total').innerText = PUZZLES.length;
+            document.getElementById('sum-answered').innerText = answered;
+            document.getElementById('sum-score').innerText = total;
+            document.getElementById('sum-max').innerText = max;
+            document.getElementById('sum-avg').innerText = avg;
+
+            const ratio = total / max;
+            let comment;
+            if (ratio >= 0.9)      comment = '麻将之神 · 几乎全是最优解';
+            else if (ratio >= 0.75) comment = '高手水准 · 鬼牌运用娴熟';
+            else if (ratio >= 0.5)  comment = '入门进阶 · 复合形拆解可再练';
+            else                    comment = '多看分析评语 · 下盘必有提升';
+            document.getElementById('sum-comment').innerText = comment;
+
+            document.getElementById('summary-mask').style.display = 'flex';
+        }
+
+        function resetGame() {
+            scores = [];
+            currentIndex = 0;
+            document.getElementById('summary-mask').style.display = 'none';
+            initPuzzle(0);
+        }
+
+        window.onload = () => {
+            buildJumpDropdown();
+            initPuzzle(0);
+        };
+    </script>
+
+</body>
+
+</html>

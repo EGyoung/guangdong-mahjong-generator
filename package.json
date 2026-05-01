@@ -1,0 +1,13 @@
+{
+  "name": "guangdong-mahjong-generator",
+  "version": "1.0.0",
+  "description": "广东鸡糊麻将随机鬼牌自摸题生成器",
+  "scripts": {
+    "start": "echo \"Please define a start script\"",
+    "dev": "echo \"Please define a dev script\"",
+    "test": "echo \"No tests configured\" && exit 0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT"
+}
